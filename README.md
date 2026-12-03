@@ -10,7 +10,7 @@ Así debería funcionar: https://files.hexlet.app/a/yrmwcn
 
 ## Demo
 
-Sitio publicado: _pendiente del despliegue en Vercel_
+Sitio publicado: [https://fullstack-javascript-project-137-tan.vercel.app](https://fullstack-javascript-project-137-tan.vercel.app)
 
 ## Stack
 
