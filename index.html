@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Agregador de RSS</title>
+    <script type="module" src="/src/main.js"></script>
+  </head>
+  <body class="flex min-h-screen flex-col bg-neutral-900 text-white">
+    <main class="grow">
+      <section class="bg-slate-800 py-8">
+        <div class="mx-auto max-w-3xl px-4">
+          <h1 class="text-4xl font-light">Agregador de RSS</h1>
+          <p class="mt-1 text-lg">¡Empieza a leer RSS hoy! Es simple y agradable.</p>
+          <form class="rss-form mt-6" novalidate>
+            <label for="url-input" class="mb-1 block text-sm">RSS Link</label>
+            <div class="flex gap-3">
+              <input
+                id="url-input"
+                name="url"
+                type="text"
+                aria-label="url"
+                placeholder="RSS Link"
+                autocomplete="off"
+                autofocus
+                required
+                class="grow rounded border-0 text-gray-900 focus:ring-2 focus:ring-blue-500"
+              />
+              <button
+                type="submit"
+                aria-label="add"
+                class="rounded bg-blue-700 px-6 py-2 font-medium hover:bg-blue-800 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+              >
+                Añadir
+              </button>
+            </div>
+          </form>
+          <p class="mt-2 text-sm text-gray-400">Ejemplo: https://lorem-rss.hexlet.app/feed</p>
+          <p class="feedback mt-1 text-sm"></p>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
