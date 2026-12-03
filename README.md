@@ -18,6 +18,8 @@ Sitio publicado: [https://fullstack-javascript-project-137-tan.vercel.app](https
 - [Vite](https://vite.dev/) (plantilla Vanilla)
 - [Tailwind CSS](https://tailwindcss.com/) con [@tailwindcss/forms](https://github.com/tailwindlabs/tailwindcss-forms)
 - [yup](https://github.com/jquense/yup) para validar el formulario
+- [axios](https://axios-http.com/) y el proxy [All Origins](https://allorigins.hexlet.app/) para descargar los feeds
+- `DOMParser` para parsear el RSS
 - [i18next](https://www.i18next.com/) para los textos de la interfaz y los mensajes de yup
 - [Valtio](https://valtio.dev/) (API vanilla) para el estado de la vista
 - [oxlint](https://oxc.rs/) y oxfmt

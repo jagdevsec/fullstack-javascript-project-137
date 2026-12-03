@@ -1,5 +1,11 @@
 export default {
   translation: {
+    feeds: {
+      title: "Feeds",
+    },
+    posts: {
+      title: "Posts",
+    },
     feedback: {
       success: "El RSS se cargó correctamente",
     },
@@ -7,6 +13,9 @@ export default {
       required: "No puede estar vacío",
       url: "Debes ingresar una URL válida",
       duplicate: "El RSS ya existe",
+      invalidRss: "El recurso no contiene un RSS válido",
+      network: "Error de red",
+      unknown: "Error desconocido",
     },
   },
 };

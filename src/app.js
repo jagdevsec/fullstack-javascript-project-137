@@ -1,7 +1,10 @@
 import * as yup from "yup";
+import axios from "axios";
 import i18next from "i18next";
+import uniqueId from "lodash/uniqueId.js";
 import { proxy } from "valtio/vanilla";
 import resources from "./locales/index.js";
+import parse from "./parser.js";
 import watch from "./view.js";
 
 // yup returns translation keys; the view turns them into texts with i18next.
@@ -15,11 +18,48 @@ yup.setLocale({
   },
 });
 
+const requestTimeout = 10000;
+
+const buildProxyUrl = (url) => {
+  const proxyUrl = new URL("https://allorigins.hexlet.app/get");
+  proxyUrl.searchParams.set("disableCache", "true");
+  proxyUrl.searchParams.set("url", url);
+
+  return proxyUrl.toString();
+};
+
 const validate = (url, feeds) => {
   const addedUrls = feeds.map((feed) => feed.url);
   const schema = yup.string().trim().required().url().notOneOf(addedUrls);
 
   return schema.validate(url);
+};
+
+const loadFeed = (url) =>
+  axios
+    .get(buildProxyUrl(url), { timeout: requestTimeout })
+    .then((response) => parse(response.data.contents));
+
+const getErrorKey = (error) => {
+  if (error.name === "ValidationError") {
+    return error.message;
+  }
+  if (error.isParsingError) {
+    return "errors.invalidRss";
+  }
+  if (axios.isAxiosError(error)) {
+    return "errors.network";
+  }
+
+  return "errors.unknown";
+};
+
+const addFeed = (state, url, { title, description, items }) => {
+  const feedId = uniqueId("feed_");
+  const posts = items.map((item) => ({ ...item, id: uniqueId("post_"), feedId }));
+
+  state.feeds.unshift({ id: feedId, url, title, description });
+  state.posts.unshift(...posts);
 };
 
 const runApp = (i18n) => {
@@ -28,6 +68,8 @@ const runApp = (i18n) => {
     input: document.querySelector("#url-input"),
     submit: document.querySelector('.rss-form [type="submit"]'),
     feedback: document.querySelector(".feedback"),
+    feeds: document.querySelector(".feeds"),
+    posts: document.querySelector(".posts"),
   };
 
   const state = proxy({
@@ -36,25 +78,27 @@ const runApp = (i18n) => {
       error: null,
     },
     feeds: [],
+    posts: [],
   });
 
   watch(state, elements, i18n);
 
   elements.form.addEventListener("submit", (event) => {
     event.preventDefault();
-    const url = new FormData(event.target).get("url");
+    const url = new FormData(event.target).get("url").trim();
 
-    state.form.status = "validating";
+    state.form.status = "sending";
+    state.form.error = null;
 
     validate(url, state.feeds)
-      .then((validUrl) => {
-        state.feeds.push({ url: validUrl });
-        state.form.error = null;
+      .then(() => loadFeed(url))
+      .then((feed) => {
+        addFeed(state, url, feed);
         state.form.status = "success";
       })
       .catch((error) => {
-        state.form.error = error.message;
-        state.form.status = "invalid";
+        state.form.error = getErrorKey(error);
+        state.form.status = "failed";
       });
   });
 };
