@@ -1,10 +1,10 @@
 export default {
   translation: {
     feeds: {
-      title: "Feeds",
+      title: "Fuentes",
     },
     posts: {
-      title: "Posts",
+      title: "Publicaciones",
       preview: "Vista previa",
     },
     feedback: {
