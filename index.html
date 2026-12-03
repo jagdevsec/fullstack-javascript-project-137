@@ -46,5 +46,27 @@
         </div>
       </section>
     </main>
+    <dialog
+      class="modal m-auto w-full max-w-lg rounded-lg p-0 text-gray-900 shadow-xl backdrop:bg-black/60"
+      aria-labelledby="modal-title"
+    >
+      <div class="border-b border-gray-200 p-4">
+        <h2 id="modal-title" class="modal-title text-lg font-semibold"></h2>
+      </div>
+      <div class="modal-body p-4 text-gray-700" data-test="modal-body"></div>
+      <form method="dialog" class="flex justify-end gap-2 border-t border-gray-200 p-4">
+        <a
+          class="full-article rounded bg-blue-700 px-4 py-2 text-white hover:bg-blue-800"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          role="button"
+          >Leer completo</a
+        >
+        <button type="submit" class="rounded bg-gray-500 px-4 py-2 text-white hover:bg-gray-600">
+          Cerrar
+        </button>
+      </form>
+    </dialog>
   </body>
 </html>

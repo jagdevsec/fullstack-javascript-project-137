@@ -5,6 +5,7 @@ export default {
     },
     posts: {
       title: "Posts",
+      preview: "Vista previa",
     },
     feedback: {
       success: "El RSS se cargó correctamente",
