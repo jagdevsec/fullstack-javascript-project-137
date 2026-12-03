@@ -91,6 +91,12 @@ const runApp = (i18n) => {
     feedback: document.querySelector(".feedback"),
     feeds: document.querySelector(".feeds"),
     posts: document.querySelector(".posts"),
+    modal: {
+      dialog: document.querySelector(".modal"),
+      title: document.querySelector(".modal-title"),
+      body: document.querySelector(".modal-body"),
+      link: document.querySelector(".full-article"),
+    },
   };
 
   const state = proxy({
@@ -100,10 +106,40 @@ const runApp = (i18n) => {
     },
     feeds: [],
     posts: [],
+    // Reading state belongs to the interface, not to the posts downloaded from the feed.
+    ui: {
+      seenPostIds: [],
+      modalPostId: null,
+    },
   });
 
   watch(state, elements, i18n);
   watchForUpdates(state);
+
+  const markAsSeen = (postId) => {
+    if (!state.ui.seenPostIds.includes(postId)) {
+      state.ui.seenPostIds.push(postId);
+    }
+  };
+
+  elements.posts.addEventListener("click", (event) => {
+    const { id } = event.target.dataset;
+    if (!id) {
+      return;
+    }
+
+    markAsSeen(id);
+    if (event.target.matches("button")) {
+      state.ui.modalPostId = id;
+    }
+  });
+
+  // "submit" comes from the Cerrar button right away; "close" also covers the Escape key.
+  const closeModal = () => {
+    state.ui.modalPostId = null;
+  };
+  elements.modal.dialog.addEventListener("submit", closeModal);
+  elements.modal.dialog.addEventListener("close", closeModal);
 
   elements.form.addEventListener("submit", (event) => {
     event.preventDefault();
