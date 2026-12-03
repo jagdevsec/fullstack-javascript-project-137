@@ -19,6 +19,7 @@ yup.setLocale({
 });
 
 const requestTimeout = 10000;
+const updateInterval = 5000;
 
 const buildProxyUrl = (url) => {
   const proxyUrl = new URL("https://allorigins.hexlet.app/get");
@@ -54,12 +55,32 @@ const getErrorKey = (error) => {
   return "errors.unknown";
 };
 
+const buildPosts = (items, feedId) =>
+  items.map((item) => ({ ...item, id: uniqueId("post_"), feedId }));
+
 const addFeed = (state, url, { title, description, items }) => {
   const feedId = uniqueId("feed_");
-  const posts = items.map((item) => ({ ...item, id: uniqueId("post_"), feedId }));
-
   state.feeds.unshift({ id: feedId, url, title, description });
-  state.posts.unshift(...posts);
+  state.posts.unshift(...buildPosts(items, feedId));
+};
+
+const updateFeed = (state, feed) =>
+  loadFeed(feed.url).then(({ items }) => {
+    const knownLinks = new Set(state.posts.map((post) => post.link));
+    const newItems = items.filter((item) => !knownLinks.has(item.link));
+
+    if (newItems.length > 0) {
+      state.posts.unshift(...buildPosts(newItems, feed.id));
+    }
+  });
+
+// A new check starts only after the previous one finishes, so slow responses never pile up.
+const watchForUpdates = (state) => {
+  const updates = state.feeds.map((feed) => updateFeed(state, feed).catch(() => null));
+
+  return Promise.all(updates).finally(() => {
+    setTimeout(() => watchForUpdates(state), updateInterval);
+  });
 };
 
 const runApp = (i18n) => {
@@ -82,6 +103,7 @@ const runApp = (i18n) => {
   });
 
   watch(state, elements, i18n);
+  watchForUpdates(state);
 
   elements.form.addEventListener("submit", (event) => {
     event.preventDefault();
