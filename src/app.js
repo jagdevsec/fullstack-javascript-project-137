@@ -1,14 +1,17 @@
 import * as yup from "yup";
+import i18next from "i18next";
 import { proxy } from "valtio/vanilla";
+import resources from "./locales/index.js";
 import watch from "./view.js";
 
+// yup returns translation keys; the view turns them into texts with i18next.
 yup.setLocale({
   mixed: {
-    required: "No puede estar vacío",
-    notOneOf: "El RSS ya existe",
+    required: "errors.required",
+    notOneOf: "errors.duplicate",
   },
   string: {
-    url: "Debes ingresar una URL válida",
+    url: "errors.url",
   },
 });
 
@@ -19,7 +22,7 @@ const validate = (url, feeds) => {
   return schema.validate(url);
 };
 
-export default () => {
+const runApp = (i18n) => {
   const elements = {
     form: document.querySelector(".rss-form"),
     input: document.querySelector("#url-input"),
@@ -35,7 +38,7 @@ export default () => {
     feeds: [],
   });
 
-  watch(state, elements);
+  watch(state, elements, i18n);
 
   elements.form.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -54,4 +57,16 @@ export default () => {
         state.form.status = "invalid";
       });
   });
+};
+
+export default () => {
+  const i18n = i18next.createInstance();
+
+  return i18n
+    .init({
+      lng: "es",
+      debug: false,
+      resources,
+    })
+    .then(() => runApp(i18n));
 };
